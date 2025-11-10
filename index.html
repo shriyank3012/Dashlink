@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> SAFE-EYE AI Dashboard</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js";
+    import { getDatabase, ref, onValue, remove } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-database.js";
+
+    // Correct Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDZCW6nmOea0i5zBBOCR_4xsBcr84_kSK0",
+      authDomain: "safedashboard.firebaseapp.com",
+      databaseURL: "https://safedashboard-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "safedashboard",
+      storageBucket: "safedashboard.firebasestorage.app",
+      messagingSenderId: "571604450941",
+      appId: "1:571604450941:web:f8392d59f752ef3563fb14",
+      measurementId: "G-TENXCS344M"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Listen for alerts
+    const alertsRef = ref(db, "alerts");
+    const alertList = document.getElementById("alertList");
+
+    onValue(alertsRef, (snapshot) => {
+      alertList.innerHTML = "";
+      const data = snapshot.val();
+      if (data) {
+        const alerts = Object.entries(data).reverse(); // get [key, value]
+        alerts.forEach(([key, alert]) => {
+          let colorClass = "";
+          if (alert.type === "fire") {
+            colorClass = "from-orange-300 to-red-400";
+          } else if (alert.type === "smoke") {
+            colorClass = "from-yellow-200 to-orange-300";
+          } else {
+            colorClass = "from-gray-200 to-gray-300";
+          }
+
+          const card = document.createElement("div");
+          card.className = `p-4 bg-gradient-to-r ${colorClass} rounded-xl shadow-md hover:shadow-xl transition-all duration-300 border border-gray-200 flex justify-between items-center`;
+
+          card.innerHTML = `
+            <div>
+              <h3 class="text-xl font-semibold text-gray-800">${alert.type.toUpperCase()}</h3>
+              <p class="text-gray-600 text-sm">${alert.timestamp}</p>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="text-gray-700 font-bold">${alert.confidence}</span>
+              <button class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 transition" id="delete-${key}">Delete</button>
+            </div>
+          `;
+
+          alertList.appendChild(card);
+
+          // Delete button functionality
+          const deleteBtn = document.getElementById(`delete-${key}`);
+          deleteBtn.addEventListener("click", () => {
+            remove(ref(db, `alerts/${key}`));
+          });
+        });
+      } else {
+        alertList.innerHTML =
+          '<p class="text-gray-400 text-center py-8">No alerts yet 🔕</p>';
+      }
+    });
+  </script>
+</head>
+
+<body class="bg-orange-50 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-orange-200 to-orange-400 text-gray-800 py-4 shadow">
+    <h1 class="text-3xl font-bold text-center tracking-wide">🔥 SAFE-EYE AI Dashboard</h1>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 container mx-auto p-6">
+    <div class="bg-white rounded-2xl shadow-md p-6 mb-6 border border-orange-100">
+      <h2 class="text-2xl font-semibold text-gray-700 mb-4">📊 Real-Time Alerts</h2>
+      <div id="alertList" class="space-y-4"></div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="text-center text-gray-600 py-4 border-t border-orange-100">
+    <p>Developed by <b>Srushti Morade</b> | SAFE-EYE AI 🔥</p>
+  </footer>
+</body>
+</html>
